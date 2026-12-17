@@ -1,0 +1,16 @@
+{
+  "name": "siakad-sharding-distributed",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Akademik Terdistribusi dengan 3 Shard PostgreSQL, Replikasi, Scatter-Gather, dan Saga Transaction",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test test/routing.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "pg": "^8.13.1"
+  }
+}

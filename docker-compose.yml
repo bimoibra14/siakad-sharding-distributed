@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  shard0:
+    image: postgres:16-alpine
+    container_name: siakad-shard0
+    environment:
+      POSTGRES_USER: siakad
+      POSTGRES_PASSWORD: siakadpass
+      POSTGRES_DB: siakad
+    ports:
+      - "5433:5432"
+    volumes:
+      - shard0_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siakad -d siakad"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  shard1:
+    image: postgres:16-alpine
+    container_name: siakad-shard1
+    environment:
+      POSTGRES_USER: siakad
+      POSTGRES_PASSWORD: siakadpass
+      POSTGRES_DB: siakad
+    ports:
+      - "5434:5432"
+    volumes:
+      - shard1_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siakad -d siakad"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  shard2:
+    image: postgres:16-alpine
+    container_name: siakad-shard2
+    environment:
+      POSTGRES_USER: siakad
+      POSTGRES_PASSWORD: siakadpass
+      POSTGRES_DB: siakad
+    ports:
+      - "5435:5432"
+    volumes:
+      - shard2_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siakad -d siakad"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: siakad-app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      SHARD_COUNT: 3
+      SHARD_0_URL: postgres://siakad:siakadpass@shard0:5432/siakad
+      SHARD_1_URL: postgres://siakad:siakadpass@shard1:5432/siakad
+      SHARD_2_URL: postgres://siakad:siakadpass@shard2:5432/siakad
+    depends_on:
+      shard0:
+        condition: service_healthy
+      shard1:
+        condition: service_healthy
+      shard2:
+        condition: service_healthy
+
+volumes:
+  shard0_data:
+  shard1_data:
+  shard2_data:
